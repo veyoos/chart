@@ -122,18 +122,62 @@ $lastSavedJal  = format_jalali_datetime($chart['updated_at'], true);
             </div>
         </div>
 
-        <!-- نوار ابزار فرعی: تنظیم طول و ارتفاع کادر انتخاب‌شده + بزرگنمایی + راهنما -->
+        <!-- نوار ابزار فرعی: انتخاب فونت و سایز + ویرایش کادر یا خط اتصال + بزرگنمایی -->
         <div class="editor-subbar">
             <div class="subbar-right">
+                <!-- انتخاب فونت و سایز فونت -->
+                <div class="font-toolbar-group" title="انتخاب فونت و سایز متن عنوان‌ها">
+                    <label for="fontFamilySelect">
+                        <span>فونت:</span>
+                        <select id="fontFamilySelect" class="neu-select-mini">
+                            <option value="BYekan">B Yekan (یکان)</option>
+                            <option value="BNazanin">B Nazanin (نازنین)</option>
+                            <option value="BZar">B Zar (زر)</option>
+                            <option value="BTitr">B Titr (تیتر)</option>
+                            <option value="BMitra">B Mitra (میترا)</option>
+                            <option value="BLotus">B Lotus (لوتوس)</option>
+                            <option value="BRoya">B Roya (رویا)</option>
+                            <option value="BHoma">B Homa (هما)</option>
+                            <option value="BTraffic">B Traffic (ترافیک)</option>
+                            <option value="Tahoma">Tahoma (تاهوما)</option>
+                        </select>
+                    </label>
+
+                    <label for="fontSizeSelect">
+                        <span>سایز:</span>
+                        <select id="fontSizeSelect" class="neu-select-mini">
+                            <option value="12">۱۲</option>
+                            <option value="14">۱۴</option>
+                            <option value="16" selected>۱۶</option>
+                            <option value="18">۱۸</option>
+                            <option value="20">۲۰</option>
+                            <option value="22">۲۲</option>
+                            <option value="24">۲۴</option>
+                            <option value="28">۲۸</option>
+                            <option value="32">۳۲</option>
+                            <option value="36">۳۶</option>
+                        </select>
+                    </label>
+
+                    <button type="button" id="fontSizeUpBtn" class="zoom-btn" title="افزایش سایز فونت">A+</button>
+                    <button type="button" id="fontSizeDownBtn" class="zoom-btn" title="کاهش سایز فونت">A−</button>
+                    <button type="button" id="applyFontAllBtn" class="neu-btn neu-btn-xs" title="اعمال این فونت و سایز به تمام عناوین چارت">
+                        اعمال به همه
+                    </button>
+                </div>
+
+                <span class="subbar-divider"></span>
+
                 <div class="inspector-controls" id="nodeInspector">
                     <span class="inspector-label" id="inspectorHint">
-                        راهنما: با کلیک روی «ساخت عنوان» کادر بسازید؛ سپس روی هر کادر <strong>کلیک راست</strong> کنید تا «ساخت عنوان هم‌رده» یا «ساخت عنوان پایین‌رده» نمایش داده شود.
+                        روی کادر <strong>کلیک راست</strong> کنید (هم‌رده / پایین‌رده) | برای ویرایش <strong>خط اتصال</strong> روی خط کلیک کنید.
                     </span>
 
+                    <!-- ابزار ویرایش کادر انتخاب‌شده -->
                     <div class="dimension-fields" id="dimensionFields" style="display:none;">
                         <span class="dim-badge">کادر انتخاب‌شده:</span>
                         <label class="dim-field">
-                            <span>طول (عرض):</span>
+                            <span>طول:</span>
                             <input type="number" id="nodeWidthInput" class="neu-input-mini" min="110" max="900" step="5">
                             <small>px</small>
                         </label>
@@ -143,10 +187,45 @@ $lastSavedJal  = format_jalali_datetime($chart['updated_at'], true);
                             <small>px</small>
                         </label>
                         <button type="button" id="autoFitWidthBtn" class="neu-btn neu-btn-xs" title="تنظیم خودکار طول کادر بر اساس طول متن عنوان">
-                            تطبیق طول با متن
+                            تطبیق با متن
                         </button>
                         <button type="button" id="deleteSelectedBtn" class="neu-btn neu-btn-xs neu-btn-danger" title="حذف عنوان انتخاب‌شده">
                             حذف عنوان
+                        </button>
+                    </div>
+
+                    <!-- ابزار ویرایش خط اتصال انتخاب‌شده (جابجایی به چپ و راست + کوتاه و بلند کردن خط) -->
+                    <div class="edge-inspector-fields" id="edgeInspectorFields" style="display:none;">
+                        <span class="edge-badge">ویرایش خط:</span>
+                        <button type="button" id="edgeMoveRightBtn" class="neu-btn neu-btn-xs" title="جابجایی خط به سمت راست">
+                            → راست
+                        </button>
+                        <button type="button" id="edgeMoveLeftBtn" class="neu-btn neu-btn-xs" title="جابجایی خط به سمت چپ">
+                            چپ ←
+                        </button>
+                        <button type="button" id="edgeShorterBtn" class="neu-btn neu-btn-xs" title="کوتاه‌تر کردن طول خط">
+                            − کوتاه‌تر
+                        </button>
+                        <button type="button" id="edgeLongerBtn" class="neu-btn neu-btn-xs" title="بلندتر کردن طول خط">
+                            + بلندتر
+                        </button>
+                        <label class="dim-field" title="طول فعلی خط اتصال به پیکسل">
+                            <span>طول خط:</span>
+                            <input type="number" id="edgeLengthInput" class="neu-input-mini" min="16" max="1500" step="8">
+                            <small>px</small>
+                        </label>
+                        <label class="dim-field" title="نوع نمایش خط">
+                            <select id="edgeStyleSelect" class="neu-select-mini">
+                                <option value="auto">خودکار</option>
+                                <option value="solid">ممتد</option>
+                                <option value="dashed">خط‌چین</option>
+                            </select>
+                        </label>
+                        <button type="button" id="edgeResetBtn" class="neu-btn neu-btn-xs" title="بازگرداندن مسیر خط به حالت پیش‌فرض">
+                            بازنشانی خط
+                        </button>
+                        <button type="button" id="edgeDeleteBtn" class="neu-btn neu-btn-xs neu-btn-danger" title="حذف این خط اتصال">
+                            حذف خط
                         </button>
                     </div>
                 </div>
@@ -184,12 +263,20 @@ $lastSavedJal  = format_jalali_datetime($chart['updated_at'], true);
                         <marker id="arrowSubordinate" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto" markerUnits="userSpaceOnUse">
                             <path d="M 1 1.5 L 8 5 L 1 8.5 z" fill="#4361ee"></path>
                         </marker>
+                        <marker id="arrowSubordinateSelected" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+                            <path d="M 1 1.5 L 8 5 L 1 8.5 z" fill="#e67700"></path>
+                        </marker>
                     </defs>
                     <g id="edgesGroup"></g>
                 </svg>
 
                 <!-- لایه کادرهای عنوان -->
                 <div class="nodes-layer" id="nodesLayer"></div>
+
+                <!-- لایه دستگیره‌های ویرایش خط اتصال انتخاب‌شده -->
+                <svg class="edge-handles-layer" id="edgeHandlesSvg" xmlns="http://www.w3.org/2000/svg">
+                    <g id="edgeHandlesGroup"></g>
+                </svg>
             </div>
 
             <!-- پیام راهنمای بوم خالی -->

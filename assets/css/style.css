@@ -15,6 +15,78 @@
     font-display: swap;
 }
 
+@font-face {
+    font-family: 'BNazanin';
+    src: url('../fonts/BNazanin.woff') format('woff'),
+         url('../fonts/BNazanin.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'BZar';
+    src: url('../fonts/BZar.woff') format('woff'),
+         url('../fonts/BZar.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'BTitr';
+    src: url('../fonts/BTitrBold.woff') format('woff'),
+         url('../fonts/BTitrBold.ttf') format('truetype');
+    font-weight: bold;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'BMitra';
+    src: url('../fonts/BMitra.woff') format('woff'),
+         url('../fonts/BMitra.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'BLotus';
+    src: url('../fonts/BLotus.woff') format('woff'),
+         url('../fonts/BLotus.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'BRoya';
+    src: url('../fonts/BRoya.woff') format('woff'),
+         url('../fonts/BRoya.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'BHoma';
+    src: url('../fonts/BHoma.woff') format('woff'),
+         url('../fonts/BHoma.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'BTraffic';
+    src: url('../fonts/BTraffic.woff') format('woff'),
+         url('../fonts/BTraffic.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
 :root {
     --neu-bg: #e4e9f2;
     --neu-surface: #e4e9f2;
@@ -845,7 +917,7 @@ a {
 }
 
 .neu-input-mini {
-    width: 68px;
+    width: 64px;
     padding: 3px 7px;
     border: none;
     outline: none;
@@ -855,6 +927,58 @@ a {
     text-align: center;
     font-weight: bold;
     font-size: 13px;
+}
+
+.neu-select-mini {
+    padding: 4px 10px;
+    border: none;
+    outline: none;
+    border-radius: 10px;
+    background: var(--neu-surface);
+    box-shadow: var(--shadow-inset-sm);
+    font-weight: bold;
+    font-size: 13px;
+    color: var(--neu-text);
+    cursor: pointer;
+}
+
+.font-toolbar-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 11px;
+    border-radius: 12px;
+    box-shadow: var(--shadow-inset-sm);
+    flex-wrap: wrap;
+}
+
+.font-toolbar-group label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.8px;
+    font-weight: bold;
+    color: var(--neu-muted);
+}
+
+.edge-inspector-fields {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.edge-badge {
+    font-size: 13px;
+    font-weight: bold;
+    color: #d9480f;
+}
+
+.subbar-divider {
+    width: 1px;
+    height: 22px;
+    background: rgba(190, 199, 214, 0.65);
+    display: inline-block;
 }
 
 .subbar-left {
@@ -969,11 +1093,54 @@ a {
     z-index: 1;
 }
 
+.edge-hit-path {
+    pointer-events: stroke;
+    cursor: pointer;
+}
+
+.edge-visible-path {
+    pointer-events: none;
+    transition: stroke-width 0.12s ease;
+}
+
+.edge-visible-path.selected {
+    filter: drop-shadow(0 0 4px rgba(245, 159, 0, 0.55));
+}
+
 .nodes-layer {
     position: absolute;
     top: 0;
     left: 0;
     z-index: 2;
+}
+
+.edge-handles-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 6;
+}
+
+.edge-handle {
+    pointer-events: all;
+    cursor: move;
+    transition: transform 0.1s ease;
+}
+
+.edge-handle-start {
+    cursor: ew-resize;
+}
+
+.edge-handle-mid {
+    cursor: move;
+}
+
+.edge-handle-end {
+    cursor: move;
 }
 
 .canvas-empty-hint {
