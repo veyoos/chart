@@ -53,6 +53,8 @@
         selectedEdgeId: null,
         editingNodeId: null,
         contextNodeId: null,
+        linkingFromNodeId: null,
+        pendingLinkTargetId: null,
         dirty: false,
         saving: false
     };
@@ -103,12 +105,24 @@
     const zoomResetBtn = document.getElementById('zoomResetBtn');
     const zoomPercentLabel = document.getElementById('zoomPercentLabel');
 
-    // منوی کلیک راست
+    // منوی کلیک راست و رسم خط بین دو عنوان
     const contextMenu = document.getElementById('nodeContextMenu');
     const ctxCreatePeer = document.getElementById('ctxCreatePeer');
     const ctxCreateSubordinate = document.getElementById('ctxCreateSubordinate');
+    const ctxDrawLine = document.getElementById('ctxDrawLine');
     const ctxEditTitle = document.getElementById('ctxEditTitle');
     const ctxDeleteNode = document.getElementById('ctxDeleteNode');
+
+    const tempLinkingPath = document.getElementById('tempLinkingPath');
+    const linkingModeBanner = document.getElementById('linkingModeBanner');
+    const linkingBannerText = document.getElementById('linkingBannerText');
+    const cancelLinkingBtn = document.getElementById('cancelLinkingBtn');
+    const relationTypeModal = document.getElementById('relationTypeModal');
+    const relationModalDesc = document.getElementById('relationModalDesc');
+    const chooseRelationPeerBtn = document.getElementById('chooseRelationPeerBtn');
+    const chooseRelationSubordinateBtn = document.getElementById('chooseRelationSubordinateBtn');
+    const closeRelationModalBtn = document.getElementById('closeRelationModalBtn');
+    const cancelRelationModalBtn = document.getElementById('cancelRelationModalBtn');
 
     // چاپ A4 و A3
     const openPrintModalBtn = document.getElementById('openPrintModalBtn');
@@ -528,6 +542,18 @@
         el.addEventListener('pointerdown', (e) => {
             if (e.button !== 0) return;
             hideContextMenu();
+
+            // اگر در حالت «رسم خط» هستیم، کلیک روی کادر بعدی مقصد خط را انتخاب می‌کند
+            if (state.linkingFromNodeId) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (node.id === state.linkingFromNodeId) {
+                    showToast('لطفاً روی عنوان دیگری به عنوان مقصد خط کلیک کنید.', true);
+                    return;
+                }
+                openRelationTypeModal(state.linkingFromNodeId, node.id);
+                return;
+            }
 
             const resizeDir = e.target.dataset ? e.target.dataset.resize : null;
             if (resizeDir) {
@@ -1265,6 +1291,9 @@
     function deleteNodeById(nodeId) {
         hideContextMenu();
         if (!nodeId) return;
+        if (state.linkingFromNodeId === nodeId || state.pendingLinkTargetId === nodeId) {
+            cancelLinkingMode();
+        }
         const idx = state.nodes.findIndex((n) => n.id === nodeId);
         if (idx === -1) return;
 
@@ -1334,7 +1363,7 @@
         contextMenu.setAttribute('aria-hidden', 'false');
 
         const menuW = 225;
-        const menuH = 195;
+        const menuH = 235;
         const maxX = window.innerWidth - menuW - 12;
         const maxY = window.innerHeight - menuH - 12;
         const left = Math.max(12, Math.min(clientX, maxX));
@@ -1348,6 +1377,119 @@
         state.contextNodeId = null;
         contextMenu.classList.remove('open');
         contextMenu.setAttribute('aria-hidden', 'true');
+    }
+
+    // فعال‌سازی حالت «رسم خط» از عنوان اول به عنوان بعدی
+    function startLinkingMode(sourceNodeId) {
+        hideContextMenu();
+        const source = getNodeById(sourceNodeId);
+        if (!source) return;
+
+        if (state.editingNodeId) {
+            finishEditingNode(state.editingNodeId);
+        }
+
+        cancelLinkingMode();
+        state.linkingFromNodeId = sourceNodeId;
+        selectNode(sourceNodeId);
+
+        const dom = nodeDomMap.get(sourceNodeId);
+        if (dom) dom.el.classList.add('linking-source');
+        canvasViewport.classList.add('linking-active');
+
+        if (linkingBannerText) {
+            linkingBannerText.textContent = `رسم خط از «${source.text}»: اکنون روی عنوان بعدی کلیک کنید...`;
+        }
+        if (linkingModeBanner) {
+            linkingModeBanner.style.display = 'inline-flex';
+        }
+    }
+
+    function cancelLinkingMode() {
+        state.linkingFromNodeId = null;
+        state.pendingLinkTargetId = null;
+        canvasViewport.classList.remove('linking-active');
+        for (const dom of nodeDomMap.values()) {
+            dom.el.classList.remove('linking-source');
+        }
+        if (tempLinkingPath) {
+            tempLinkingPath.style.display = 'none';
+            tempLinkingPath.setAttribute('d', '');
+        }
+        if (linkingModeBanner) {
+            linkingModeBanner.style.display = 'none';
+        }
+    }
+
+    function openRelationTypeModal(fromNodeId, toNodeId) {
+        const fromNode = getNodeById(fromNodeId);
+        const toNode = getNodeById(toNodeId);
+        if (!fromNode || !toNode) {
+            cancelLinkingMode();
+            return;
+        }
+
+        state.pendingLinkTargetId = toNodeId;
+        if (tempLinkingPath) {
+            tempLinkingPath.style.display = 'none';
+        }
+        if (relationModalDesc) {
+            relationModalDesc.textContent = `خط اتصال بین «${fromNode.text}» و «${toNode.text}» از کدام نوع رسم شود؟`;
+        }
+        relationTypeModal.classList.add('open');
+        relationTypeModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeRelationTypeModal(cancelAll = true) {
+        relationTypeModal.classList.remove('open');
+        relationTypeModal.setAttribute('aria-hidden', 'true');
+        if (cancelAll) {
+            cancelLinkingMode();
+        }
+    }
+
+    function confirmManualLineDraw(relationType) {
+        const fromId = state.linkingFromNodeId;
+        const toId = state.pendingLinkTargetId;
+        closeRelationTypeModal(true);
+
+        if (!fromId || !toId || fromId === toId) return;
+        const fromNode = getNodeById(fromId);
+        const toNode = getNodeById(toId);
+        if (!fromNode || !toNode) return;
+
+        // اگر قبلاً بین این دو عنوان خطی وجود داشته، نوع و جهت آن به‌روزرسانی شود
+        let edge = state.edges.find(
+            (e) => (e.from === fromId && e.to === toId) || (e.from === toId && e.to === fromId)
+        );
+
+        if (edge) {
+            edge.from = fromId;
+            edge.to = toId;
+            edge.type = relationType;
+            edge.startOffset = 0;
+            edge.endOffset = 0;
+            edge.shiftOffset = 0;
+            edge.midOffset = 0;
+            edge.lineStyle = 'auto';
+        } else {
+            edge = {
+                id: uid('edge'),
+                from: fromId,
+                to: toId,
+                type: relationType,
+                startOffset: 0,
+                endOffset: 0,
+                shiftOffset: 0,
+                midOffset: 0,
+                lineStyle: 'auto'
+            };
+            state.edges.push(edge);
+        }
+
+        selectEdge(edge.id);
+        markDirty();
+        showToast(relationType === 'peer' ? 'خط هم‌رده رسم شد.' : 'خط پایین‌رده رسم شد.');
     }
 
     async function saveChart() {
@@ -1656,6 +1798,21 @@
             window.addEventListener('pointerup', onUp);
         });
 
+        canvasViewport.addEventListener('pointermove', (e) => {
+            if (!state.linkingFromNodeId || state.pendingLinkTargetId) return;
+            const source = getNodeById(state.linkingFromNodeId);
+            if (!source || !tempLinkingPath) return;
+
+            const rect = canvasViewport.getBoundingClientRect();
+            const targetX = Math.round((e.clientX - rect.left - state.viewport.panX) / state.viewport.zoom);
+            const targetY = Math.round((e.clientY - rect.top - state.viewport.panY) / state.viewport.zoom);
+            const startX = Math.round(source.x + source.width / 2);
+            const startY = Math.round(source.y + source.height / 2);
+
+            tempLinkingPath.style.display = 'block';
+            tempLinkingPath.setAttribute('d', `M ${startX} ${startY} L ${targetX} ${targetY}`);
+        });
+
         canvasViewport.addEventListener('wheel', (e) => {
             e.preventDefault();
             const delta = e.deltaY < 0 ? 0.08 : -0.08;
@@ -1676,6 +1833,14 @@
             }
             if (e.key === 'Escape') {
                 hideContextMenu();
+                if (relationTypeModal && relationTypeModal.classList.contains('open')) {
+                    closeRelationTypeModal(true);
+                    return;
+                }
+                if (state.linkingFromNodeId) {
+                    cancelLinkingMode();
+                    return;
+                }
                 if (printModal.classList.contains('open')) {
                     closePrintModal();
                 }
@@ -1741,6 +1906,39 @@
                 createConnectedNode(state.contextNodeId, 'subordinate');
             }
         });
+
+        ctxDrawLine.addEventListener('click', () => {
+            if (state.contextNodeId) {
+                startLinkingMode(state.contextNodeId);
+            }
+        });
+
+        if (cancelLinkingBtn) {
+            cancelLinkingBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                cancelLinkingMode();
+            });
+        }
+
+        if (chooseRelationPeerBtn) {
+            chooseRelationPeerBtn.addEventListener('click', () => confirmManualLineDraw('peer'));
+        }
+        if (chooseRelationSubordinateBtn) {
+            chooseRelationSubordinateBtn.addEventListener('click', () => confirmManualLineDraw('subordinate'));
+        }
+        if (closeRelationModalBtn) {
+            closeRelationModalBtn.addEventListener('click', () => closeRelationTypeModal(true));
+        }
+        if (cancelRelationModalBtn) {
+            cancelRelationModalBtn.addEventListener('click', () => closeRelationTypeModal(true));
+        }
+        if (relationTypeModal) {
+            relationTypeModal.addEventListener('click', (e) => {
+                if (e.target === relationTypeModal) {
+                    closeRelationTypeModal(true);
+                }
+            });
+        }
 
         ctxEditTitle.addEventListener('click', () => {
             const targetId = state.contextNodeId;

@@ -273,10 +273,18 @@ $lastSavedJal  = format_jalali_datetime($chart['updated_at'], true);
                 <!-- لایه کادرهای عنوان -->
                 <div class="nodes-layer" id="nodesLayer"></div>
 
-                <!-- لایه دستگیره‌های ویرایش خط اتصال انتخاب‌شده -->
+                <!-- لایه دستگیره‌های ویرایش خط اتصال انتخاب‌شده و خط پیش‌نمایش رسم خط -->
                 <svg class="edge-handles-layer" id="edgeHandlesSvg" xmlns="http://www.w3.org/2000/svg">
+                    <path id="tempLinkingPath" d="" fill="none" stroke="#f59f00" stroke-width="2.6" stroke-dasharray="6 5" style="display:none;pointer-events:none;"></path>
                     <g id="edgeHandlesGroup"></g>
                 </svg>
+            </div>
+
+            <!-- نوار راهنمای حالت رسم خط بین دو عنوان -->
+            <div class="neu-card linking-mode-banner" id="linkingModeBanner" style="display:none;">
+                <span class="linking-pulse-dot"></span>
+                <span id="linkingBannerText">حالت رسم خط: اکنون روی عنوان بعدی (مقصد) کلیک کنید...</span>
+                <button type="button" id="cancelLinkingBtn" class="neu-btn neu-btn-xs neu-btn-danger">انصراف</button>
             </div>
 
             <!-- پیام راهنمای بوم خالی -->
@@ -294,7 +302,7 @@ $lastSavedJal  = format_jalali_datetime($chart['updated_at'], true);
 
     <!-- منوی کلیک راست اختصاصی روی کادر عنوان -->
     <div class="neu-card context-menu no-print" id="nodeContextMenu" role="menu" aria-hidden="true">
-        <div class="context-menu-header" id="contextMenuTitle">افزودن عنوان مرتبط</div>
+        <div class="context-menu-header" id="contextMenuTitle">عملیات عنوان</div>
         <button type="button" class="context-menu-item" id="ctxCreatePeer" role="menuitem">
             <span class="ctx-dot ctx-dot-peer"></span>
             <span>ساخت عنوان هم‌رده</span>
@@ -303,6 +311,10 @@ $lastSavedJal  = format_jalali_datetime($chart['updated_at'], true);
             <span class="ctx-dot ctx-dot-sub"></span>
             <span>ساخت عنوان پایین‌رده</span>
         </button>
+        <button type="button" class="context-menu-item" id="ctxDrawLine" role="menuitem">
+            <span class="ctx-dot ctx-dot-draw"></span>
+            <span>رسم خط</span>
+        </button>
         <div class="context-menu-divider"></div>
         <button type="button" class="context-menu-item" id="ctxEditTitle" role="menuitem">
             <span>ویرایش متن عنوان</span>
@@ -310,6 +322,34 @@ $lastSavedJal  = format_jalali_datetime($chart['updated_at'], true);
         <button type="button" class="context-menu-item context-item-danger" id="ctxDeleteNode" role="menuitem">
             <span>حذف این عنوان</span>
         </button>
+    </div>
+
+    <!-- پنجره پاپ‌آپ پرسش نوع خط اتصال (هم‌رده یا پایین‌رده) هنگام رسم خط -->
+    <div class="modal-backdrop no-print" id="relationTypeModal" aria-hidden="true">
+        <div class="neu-card modal-dialog relation-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="relationModalTitle">
+            <div class="modal-header">
+                <h3 id="relationModalTitle">انتخاب نوع خط اتصال</h3>
+                <button type="button" class="neu-icon-btn" id="closeRelationModalBtn" aria-label="بستن">✕</button>
+            </div>
+            <p class="modal-hint" id="relationModalDesc">
+                خط اتصال بین این دو عنوان به چه صورت رسم شود؟
+            </p>
+            <div class="relation-choice-grid">
+                <button type="button" class="neu-card relation-choice-btn" id="chooseRelationPeerBtn">
+                    <span class="relation-line-preview preview-peer"></span>
+                    <strong>عنوان هم‌رده</strong>
+                    <small>اتصال افقی هم‌سطح</small>
+                </button>
+                <button type="button" class="neu-card relation-choice-btn" id="chooseRelationSubordinateBtn">
+                    <span class="relation-line-preview preview-sub"></span>
+                    <strong>عنوان پایین‌رده</strong>
+                    <small>اتصال سلسله‌مراتبی پایین‌رده</small>
+                </button>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="neu-btn" id="cancelRelationModalBtn">انصراف</button>
+            </div>
+        </div>
     </div>
 
     <!-- پنجره پاپ‌آپ تنظیمات چاپ A4 و A3 -->
